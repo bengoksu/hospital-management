@@ -1,6 +1,5 @@
 from django.contrib import admin
-
-from .models import Department, DoctorProfile
+from .models import Appointment, Department, DoctorProfile
 
 
 @admin.register(Department)
@@ -23,3 +22,36 @@ class DoctorProfileAdmin(admin.ModelAdmin):
             request,
             **kwargs,
         )
+
+
+
+@admin.register(Appointment)
+class AppointmentAdmin(admin.ModelAdmin):
+    list_display = (
+        "patient",
+        "doctor",
+        "get_department",
+        "appointment_date",
+        "appointment_time",
+        "status",
+    )
+
+    list_filter = (
+        "doctor__department",
+        "status",
+        "appointment_date",
+    )
+
+    search_fields = (
+        "patient__username",
+        "patient__first_name",
+        "patient__last_name",
+        "doctor__user__username",
+        "doctor__user__first_name",
+        "doctor__user__last_name",
+    )
+
+    def get_department(self, obj):
+        return obj.doctor.department
+
+    get_department.short_description = "Poliklinik"
