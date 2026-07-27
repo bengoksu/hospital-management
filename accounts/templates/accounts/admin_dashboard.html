@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Paneli</title>
+  </head>
+
+  <body>
+    <h1>Admin Paneli</h1>
+
+    <p>Hoş geldiniz, {{request.user.username }}</p>
+
+    <a href="{% url 'logout' %}">Çıkış Yap</a>
+  </body>
+</html>
