@@ -1,0 +1,55 @@
+{% extends "hospital/base.html" %}
+
+{% block title %}
+  Profilim | Göksu Hastanesi
+{% endblock %}
+
+{% block content %}
+  <div class="page-title-row">
+    <div>
+      <a href="{% url 'hospital:patient_dashboard' %}" class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Hasta paneline dön
+      </a>
+      <h2>Profil Bilgilerim</h2>
+      <p>Kişisel ve iletişim bilgilerinizi güncel tutun.</p>
+    </div>
+  </div>
+
+  <div class="form-card profile-card">
+    <div class="profile-summary">
+      <div class="profile-avatar">
+        {{ request.user.username|first|upper }}
+      </div>
+      <div>
+        <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+        <span>@{{ request.user.username }}</span>
+      </div>
+    </div>
+
+    <form method="post" class="patient-form">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+
+          {% for error in field.errors %}
+            <span class="field-error">{{ error }}</span>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="form-actions">
+        <a href="{% url 'hospital:patient_dashboard' %}" class="cancel-button">
+          Vazgeç
+        </a>
+        <button type="submit" class="secondary-button">
+          <i class="bi bi-check2"></i>
+          Değişiklikleri Kaydet
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

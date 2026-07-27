@@ -1,41 +1,35 @@
+from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
 
 
+app_name = "accounts"
+
+
 urlpatterns = [
     path(
+        "register/",
+        views.patient_register,
+        name="register",
+    ),
+    path(
         "login/",
-        views.login_view,
+        auth_views.LoginView.as_view(
+            template_name="accounts/login.html",
+        ),
         name="login",
     ),
 
     path(
-        "patient-dashboard/",
-        views.patient_dashboard,
-        name="patient_dashboard",
+        "logout/",
+        auth_views.LogoutView.as_view(),
+        name="logout",
     ),
 
     path(
-        "doctor-dashboard/",
-        views.doctor_dashboard,
-        name="doctor_dashboard",
+        "dashboard/",
+        views.dashboard_redirect,
+        name="dashboard_redirect",
     ),
-
-    path(
-        "secretary-dashboard/",
-        views.secretary_dashboard,
-        name="secretary_dashboard",
-    ),
-
-    path(
-        "admin-dashboard/",
-        views.admin_dashboard,
-        name="admin_dashboard",
-    ),
-    path(
-    "logout/",
-    views.logout_view,
-    name="logout",
-),
 ]

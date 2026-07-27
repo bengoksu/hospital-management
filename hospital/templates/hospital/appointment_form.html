@@ -1,0 +1,92 @@
+{% extends "hospital/base.html" %}
+
+{% block title %}
+  Yeni Randevu | Göksu Hastanesi
+{% endblock %}
+
+{% block content %}
+  <div class="booking-page">
+    <div class="booking-topbar">
+      <a href="{% url 'hospital:patient_dashboard' %}" class="booking-back">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+
+      <div>
+        <h2>Yeni Randevu</h2>
+        <p>Randevu bilgilerinizi seçin.</p>
+      </div>
+    </div>
+
+    <section class="booking-card">
+      <form method="post" class="booking-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form-error-summary">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="booking-field booking-field-wide">
+          <label for="{{ form.doctor.id_for_label }}">Doktor</label>
+          <div class="booking-input">
+            <i class="bi bi-person"></i>
+            {{ form.doctor }}
+            <i class="bi bi-chevron-down booking-chevron"></i>
+          </div>
+          {% for error in form.doctor.errors %}
+            <span class="field-error">{{ error }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="booking-row">
+          <div class="booking-field">
+            <label for="{{ form.appointment_date.id_for_label }}">Tarih</label>
+            <div class="booking-input">
+              <i class="bi bi-calendar3"></i>
+              {{ form.appointment_date }}
+            </div>
+            {% for error in form.appointment_date.errors %}
+              <span class="field-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+
+          <div class="booking-field">
+            <label for="{{ form.appointment_time.id_for_label }}">Saat</label>
+            <div class="booking-input">
+              <i class="bi bi-clock"></i>
+              {{ form.appointment_time }}
+            </div>
+            {% for error in form.appointment_time.errors %}
+              <span class="field-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="booking-field booking-field-wide">
+          <div class="booking-label-row">
+            <label for="{{ form.note.id_for_label }}">Not</label>
+            <span>İsteğe bağlı</span>
+          </div>
+          <div class="booking-input booking-textarea">
+            <i class="bi bi-pencil"></i>
+            {{ form.note }}
+          </div>
+          {% for error in form.note.errors %}
+            <span class="field-error">{{ error }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="booking-actions">
+          <a href="{% url 'hospital:patient_dashboard' %}" class="booking-cancel">
+            İptal
+          </a>
+          <button type="submit" class="booking-submit">
+            Randevu Oluştur
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

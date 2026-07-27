@@ -1,0 +1,235 @@
+{% extends "hospital/base.html" %}
+
+{% block title %}
+  Hasta Paneli | Göksu Hastanesi
+{% endblock %}
+
+{% block content %}
+  <section class="welcome-section">
+    <div>
+      <p class="welcome-label">
+        <i class="bi bi-stars"></i>
+        Sağlığınız her şeyden önemli
+      </p>
+
+      <h2>
+        Hoş geldiniz,
+        {{ request.user.get_full_name|default:request.user.username }}
+      </h2>
+
+      <p>
+        Randevularınızı kolayca yönetin, sağlık geçmişinize ulaşın
+        ve ihtiyacınız olduğunda doktorunuzla iletişim kurun.
+      </p>
+    </div>
+
+    <a href="{% url 'hospital:create_appointment' %}" class="primary-action-button">
+      <i class="bi bi-calendar2-plus"></i>
+      Yeni Randevu Al
+    </a>
+  </section>
+
+  <section class="statistics-grid" aria-label="Hasta özeti">
+    <article class="statistic-card">
+      <div class="statistic-icon icon-blue">
+        <i class="bi bi-calendar2-check"></i>
+      </div>
+
+      <div class="statistic-content">
+        <span>Toplam Randevu</span>
+        <strong>{{ appointments|length }}</strong>
+        <small>Tüm randevularınız</small>
+      </div>
+    </article>
+
+    <article class="statistic-card">
+      <div class="statistic-icon icon-green">
+        <i class="bi bi-heart-pulse"></i>
+      </div>
+
+      <div class="statistic-content">
+        <span>Sağlık Durumu</span>
+        <strong><i class="bi bi-check-circle"></i></strong>
+        <small>Bilgileriniz güncel</small>
+      </div>
+    </article>
+
+    <article class="statistic-card">
+      <div class="statistic-icon icon-orange">
+        <i class="bi bi-capsule-pill"></i>
+      </div>
+
+      <div class="statistic-content">
+        <span>Aktif Reçete</span>
+        <strong>—</strong>
+        <small>Henüz kayıt bulunmuyor</small>
+      </div>
+    </article>
+
+    <article class="statistic-card">
+      <div class="statistic-icon icon-purple">
+        <i class="bi bi-chat-heart"></i>
+      </div>
+
+      <div class="statistic-content">
+        <span>Mesajlar</span>
+        <strong>—</strong>
+        <small>Doktor iletişimi</small>
+      </div>
+    </article>
+  </section>
+
+  <section class="section-block">
+    <div class="section-heading">
+      <h3>Hızlı İşlemler</h3>
+      <p>En sık kullandığınız işlemlere hızlıca ulaşın.</p>
+    </div>
+
+    <div class="quick-actions-grid">
+      <a href="{% url 'hospital:create_appointment' %}" class="quick-action-card">
+        <span class="quick-icon quick-blue">
+          <i class="bi bi-calendar-plus"></i>
+        </span>
+
+        <span>
+          <h4>Randevu Oluştur</h4>
+          <p>Uygun doktor ve saati seçerek randevunuzu planlayın.</p>
+        </span>
+
+        <i class="bi bi-arrow-right action-arrow"></i>
+      </a>
+
+      <a href="#appointments" class="quick-action-card">
+        <span class="quick-icon quick-green">
+          <i class="bi bi-calendar-week"></i>
+        </span>
+
+        <span>
+          <h4>Randevularım</h4>
+          <p>Geçmiş ve yaklaşan randevularınızı görüntüleyin.</p>
+        </span>
+
+        <i class="bi bi-arrow-right action-arrow"></i>
+      </a>
+
+      <a href="{% url 'hospital:patient_profile' %}" class="quick-action-card">
+        <span class="quick-icon quick-purple">
+          <i class="bi bi-person-vcard"></i>
+        </span>
+
+        <span>
+          <h4>Profil Bilgilerim</h4>
+          <p>Kişisel ve iletişim bilgilerinizi kontrol edin.</p>
+        </span>
+
+        <i class="bi bi-arrow-right action-arrow"></i>
+      </a>
+    </div>
+  </section>
+
+  <section id="appointments" class="section-block">
+    <div class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h3>Randevularım</h3>
+          <p>Planlanmış ve geçmiş randevularınızın özeti.</p>
+        </div>
+
+        <a href="{% url 'hospital:create_appointment' %}" class="secondary-button">
+          <i class="bi bi-plus-lg"></i>
+          Yeni Randevu
+        </a>
+      </div>
+
+      {% if appointments %}
+        <div class="table-responsive">
+          <table class="appointment-table">
+            <thead>
+              <tr>
+                <th>Doktor</th>
+                <th>Poliklinik</th>
+                <th>Tarih</th>
+                <th>Saat</th>
+                <th>Durum</th>
+                <th aria-label="Detay"></th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for appointment in appointments %}
+                <tr>
+                  <td>
+                    <div class="doctor-cell">
+                      <span class="doctor-avatar">
+                        <i class="bi bi-person-heart"></i>
+                      </span>
+
+                      <span>
+                        <strong>{{ appointment.doctor }}</strong>
+                        <span>
+                          {{ appointment.doctor.specialization|default:"Doktor" }}
+                        </span>
+                      </span>
+                    </div>
+                  </td>
+
+                  <td>{{ appointment.doctor.department }}</td>
+
+                  <td>
+                    <span class="date-cell">
+                      <i class="bi bi-calendar3"></i>
+                      {{ appointment.appointment_date|date:"d.m.Y" }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span class="date-cell">
+                      <i class="bi bi-clock"></i>
+                      {{ appointment.appointment_time|time:"H:i" }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span class="status-badge status-{{ appointment.status }}">
+                      <i class="bi bi-circle-fill"></i>
+                      {{ appointment.get_status_display }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <a
+                      href="{% url 'hospital:appointment_detail' appointment.id %}"
+                      class="detail-button"
+                      aria-label="Randevu detaylarını görüntüle"
+                      title="Randevu detayları"
+                    >
+                      <i class="bi bi-three-dots"></i>
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i class="bi bi-calendar2-heart"></i>
+          </div>
+
+          <h4>Henüz bir randevunuz yok</h4>
+
+          <p>
+            Sağlık ihtiyaçlarınız için uygun poliklinik, doktor ve
+            saati seçerek ilk randevunuzu hemen oluşturabilirsiniz.
+          </p>
+
+          <a href="{% url 'hospital:create_appointment' %}" class="secondary-button">
+            <i class="bi bi-calendar2-plus"></i>
+            Randevu Oluştur
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

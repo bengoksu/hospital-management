@@ -1,0 +1,60 @@
+{% extends "hospital/base.html" %}
+
+{% block title %}
+  Randevu Detayı | Göksu Hastanesi
+{% endblock %}
+
+{% block content %}
+  <div class="page-title-row">
+    <div>
+      <a href="{% url 'hospital:patient_dashboard' %}#appointments" class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Randevularıma dön
+      </a>
+      <h2>Randevu Detayı</h2>
+      <p>Randevunuza ait güncel bilgiler.</p>
+    </div>
+  </div>
+
+  <div class="detail-card">
+    <div class="detail-doctor">
+      <span class="doctor-avatar detail-avatar">
+        <i class="bi bi-person-heart"></i>
+      </span>
+      <div>
+        <small>Doktor</small>
+        <h3>{{ appointment.doctor }}</h3>
+        <p>{{ appointment.doctor.specialization|default:appointment.doctor.department }}</p>
+      </div>
+      <span class="status-badge status-{{ appointment.status }}">
+        <i class="bi bi-circle-fill"></i>
+        {{ appointment.get_status_display }}
+      </span>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <i class="bi bi-hospital"></i>
+        <span>Poliklinik</span>
+        <strong>{{ appointment.doctor.department }}</strong>
+      </div>
+      <div class="detail-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Tarih</span>
+        <strong>{{ appointment.appointment_date|date:"d.m.Y" }}</strong>
+      </div>
+      <div class="detail-item">
+        <i class="bi bi-clock"></i>
+        <span>Saat</span>
+        <strong>{{ appointment.appointment_time|time:"H:i" }}</strong>
+      </div>
+    </div>
+
+    {% if appointment.note %}
+      <div class="appointment-note">
+        <span>Randevu notu</span>
+        <p>{{ appointment.note }}</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

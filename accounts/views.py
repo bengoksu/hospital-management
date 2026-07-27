@@ -1,95 +1,37 @@
-from django.contrib.auth import authenticate, login,logout
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-
-def role_dashboard_redirect(user):
-    if user.role == "patient":
-        return redirect("patient_dashboard")
-
-    elif user.role == "doctor":
-        return redirect("doctor_dashboard")
-
-    elif user.role == "secretary":
-        return redirect("secretary_dashboard")
-
-    elif user.role == "admin":
-        return redirect("admin_dashboard")
-
-    return redirect("login")
+from .forms import PatientRegistrationForm
 
 
-def login_view(request):
-    hata_mesaji = None
+def patient_register(request):
+    if request.user.is_authenticated:
+        return redirect("accounts:dashboard_redirect")
 
-    if request.method == "POST":
-        kullanici_adi = request.POST.get("username")
-        sifre = request.POST.get("password")
+    form = PatientRegistrationForm(request.POST or None)
 
-        user = authenticate(
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(
             request,
-            username=kullanici_adi,
-            password=sifre,
+            "Hesabınız oluşturuldu. Şimdi giriş yapabilirsiniz.",
         )
-
-        if user is not None:
-            login(request, user)
-
-            return role_dashboard_redirect(user)
-
-        else:
-            hata_mesaji = "Kullanıcı adı veya şifre hatalı."
+        return redirect("accounts:login")
 
     return render(
         request,
-        "accounts/login.html",
-        {"hata_mesaji": hata_mesaji},
+        "accounts/register.html",
+        {"form": form},
     )
 
 
 @login_required
-def patient_dashboard(request):
-    if request.user.role != "patient":
-        return role_dashboard_redirect(request.user)
+def dashboard_redirect(request):
+    if request.user.role == "patient":
+        return redirect("hospital:patient_dashboard")
 
-    return render(
-        request,
-        "accounts/patient_dashboard.html",
-    )
+    if request.user.role == "admin":
+        return redirect("/admin/")
 
-
-@login_required
-def doctor_dashboard(request):
-    if request.user.role != "doctor":
-        return role_dashboard_redirect(request.user)
-
-    return render(
-        request,
-        "accounts/doctor_dashboard.html",
-    )
-
-
-@login_required
-def secretary_dashboard(request):
-    if request.user.role != "secretary":
-        return role_dashboard_redirect(request.user)
-
-    return render(
-        request,
-        "accounts/secretary_dashboard.html",
-    )
-
-
-@login_required
-def admin_dashboard(request):
-    if request.user.role != "admin":
-        return role_dashboard_redirect(request.user)
-
-    return render(
-        request,
-        "accounts/admin_dashboard.html",
-    )
-@login_required
-def logout_view(request):
-    logout(request)
-    return redirect("login")
+    return redirect("hospital:patient_dashboard")
