@@ -2,7 +2,7 @@ from django import forms
 
 from accounts.models import CustomUser
 
-from .models import Appointment
+from .models import Appointment, MedicalRecord, Prescription, PrescriptionItem
 
 
 class AppointmentForm(forms.ModelForm):
@@ -44,3 +44,84 @@ class PatientProfileForm(forms.ModelForm):
         widgets = {
             "email": forms.EmailInput(),
         }
+
+
+class CancellationForm(forms.Form):
+    cancellation_reason = forms.ChoiceField(
+        label="İptal sebebi",
+        choices=(
+            ("", "İptal sebebi seçin"),
+            ("Doktor izinli", "Doktor izinli"),
+            ("Saat uygun değil", "Saat uygun değil"),
+            ("Acil durum oluştu", "Acil durum oluştu"),
+            ("Yanlış randevu zamanı", "Yanlış randevu zamanı"),
+            ("other", "Diğer"),
+        ),
+    )
+    custom_reason = forms.CharField(
+        label="Açıklama",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if (
+            cleaned_data.get("cancellation_reason") == "other"
+            and not cleaned_data.get("custom_reason", "").strip()
+        ):
+            self.add_error("custom_reason", "Lütfen iptal sebebini yazın.")
+        return cleaned_data
+
+    def get_reason(self):
+        if self.cleaned_data["cancellation_reason"] == "other":
+            return self.cleaned_data["custom_reason"].strip()
+        return self.cleaned_data["cancellation_reason"]
+
+
+class MedicalRecordForm(forms.ModelForm):
+    class Meta:
+        model = MedicalRecord
+        fields = (
+            "complaint",
+            "examination_result",
+            "diagnosis",
+            "treatment",
+            "doctor_note",
+            "follow_up_date",
+        )
+        labels = {
+            "complaint": "Hastanın şikâyeti",
+            "examination_result": "Muayene sonucu",
+            "diagnosis": "Tanı",
+            "treatment": "Tedavi ve öneriler",
+            "doctor_note": "Doktor notu",
+            "follow_up_date": "Kontrol tarihi",
+        }
+        widgets = {
+            "complaint": forms.Textarea(attrs={"rows": 3}),
+            "examination_result": forms.Textarea(attrs={"rows": 3}),
+            "diagnosis": forms.Textarea(attrs={"rows": 3}),
+            "treatment": forms.Textarea(attrs={"rows": 3}),
+            "doctor_note": forms.Textarea(attrs={"rows": 3}),
+            "follow_up_date": forms.DateInput(attrs={"type": "date"}),
+        }
+
+
+PrescriptionItemFormSet = forms.inlineformset_factory(
+    Prescription,
+    PrescriptionItem,
+    fields=("medicine_name", "dosage", "frequency", "duration", "description"),
+    labels={
+        "medicine_name": "İlaç adı",
+        "dosage": "Doz",
+        "frequency": "Kullanım sıklığı",
+        "duration": "Kullanım süresi",
+        "description": "Açıklama",
+    },
+    widgets={
+        "description": forms.Textarea(attrs={"rows": 2}),
+    },
+    extra=1,
+    can_delete=True,
+)

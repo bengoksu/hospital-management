@@ -73,6 +73,10 @@ class Appointment(models.Model):
         blank=True,
     )
 
+    cancellation_reason = models.TextField(
+        blank=True,
+    )
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -92,3 +96,73 @@ class Appointment(models.Model):
             f"{self.appointment_date} "
             f"{self.appointment_time}"
         )
+
+
+class MedicalRecord(models.Model):
+    appointment = models.OneToOneField(
+        Appointment,
+        on_delete=models.CASCADE,
+        related_name="medical_record",
+    )
+    doctor = models.ForeignKey(
+        DoctorProfile,
+        on_delete=models.PROTECT,
+        related_name="medical_records",
+    )
+    patient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="medical_records",
+        limit_choices_to={"role": "patient"},
+    )
+    complaint = models.TextField(blank=True)
+    examination_result = models.TextField(blank=True)
+    diagnosis = models.TextField(blank=True)
+    treatment = models.TextField(blank=True)
+    doctor_note = models.TextField(blank=True)
+    follow_up_date = models.DateField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.patient} - {self.appointment.appointment_date}"
+
+
+class Prescription(models.Model):
+    appointment = models.OneToOneField(
+        Appointment,
+        on_delete=models.CASCADE,
+        related_name="prescription",
+    )
+    doctor = models.ForeignKey(
+        DoctorProfile,
+        on_delete=models.PROTECT,
+        related_name="prescriptions",
+    )
+    patient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="prescriptions",
+        limit_choices_to={"role": "patient"},
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Reçete #{self.pk} - {self.patient}"
+
+
+class PrescriptionItem(models.Model):
+    prescription = models.ForeignKey(
+        Prescription,
+        on_delete=models.CASCADE,
+        related_name="items",
+    )
+    medicine_name = models.CharField(max_length=150)
+    dosage = models.CharField(max_length=100)
+    frequency = models.CharField(max_length=150)
+    duration = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.medicine_name

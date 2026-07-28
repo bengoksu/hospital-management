@@ -7,6 +7,16 @@ app_name = "hospital"
 
 urlpatterns = [
     path(
+        "doctor/dashboard/",
+        views.doctor_dashboard,
+        name="doctor_dashboard",
+    ),
+    path(
+        "doctor/appointments/<int:appointment_id>/",
+        views.doctor_appointment_detail,
+        name="doctor_appointment_detail",
+    ),
+    path(
         "patient/dashboard/",
         views.patient_dashboard,
         name="patient_dashboard",

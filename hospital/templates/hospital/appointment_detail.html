@@ -52,8 +52,46 @@
 
     {% if appointment.note %}
       <div class="appointment-note">
-        <span>Randevu notu</span>
+        <span>Yazdığınız şikâyet</span>
         <p>{{ appointment.note }}</p>
+      </div>
+    {% endif %}
+
+    {% if appointment.cancellation_reason %}
+      <div class="patient-cancellation-reason">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div>
+          <strong>Randevu iptal edildi</strong>
+          <p>{{ appointment.cancellation_reason }}</p>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if appointment.status == "completed" and appointment.medical_record %}
+      <div class="patient-record-summary">
+        <h4>Muayene Özeti</h4>
+        {% if appointment.medical_record.diagnosis %}
+          <div><span>Tanı</span><p>{{ appointment.medical_record.diagnosis }}</p></div>
+        {% endif %}
+        {% if appointment.medical_record.treatment %}
+          <div><span>Tedavi ve öneriler</span><p>{{ appointment.medical_record.treatment }}</p></div>
+        {% endif %}
+        {% if appointment.medical_record.follow_up_date %}
+          <div><span>Kontrol tarihi</span><p>{{ appointment.medical_record.follow_up_date|date:"d.m.Y" }}</p></div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if appointment.prescription.items.all %}
+      <div class="patient-prescription">
+        <h4><i class="bi bi-prescription2"></i> Reçete</h4>
+        {% for item in appointment.prescription.items.all %}
+          <div class="patient-prescription-item">
+            <strong>{{ item.medicine_name }}</strong>
+            <span>{{ item.dosage }} · {{ item.frequency }} · {{ item.duration }}</span>
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+          </div>
+        {% endfor %}
       </div>
     {% endif %}
   </div>

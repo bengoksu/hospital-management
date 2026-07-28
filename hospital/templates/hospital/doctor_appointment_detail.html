@@ -1,0 +1,298 @@
+{% load static %}
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Randevu #{{ appointment.id }} | Doktor Paneli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'hospital/css/style.css' %}?v=20260728-2" />
+  </head>
+  <body>
+    <div class="app-layout doctor-layout">
+      <aside class="sidebar" id="doctor-sidebar">
+        <div class="sidebar-logo">
+          <div class="logo-icon"><i class="bi bi-hospital"></i></div>
+          <div><h1>Göksu Hastanesi</h1><span>Doktor Yönetim Sistemi</span></div>
+        </div>
+        <nav class="sidebar-menu">
+          <p class="menu-title">MENÜ</p>
+          <a href="{% url 'hospital:doctor_dashboard' %}" class="menu-link">
+            <i class="bi bi-grid"></i><span>Ana Panel</span>
+          </a>
+          <a href="{% url 'hospital:doctor_dashboard' %}#upcoming-appointments" class="menu-link active">
+            <i class="bi bi-calendar2-week"></i><span>Randevular</span>
+          </a>
+          <a href="#medical-record" class="menu-link">
+            <i class="bi bi-clipboard2-pulse"></i><span>Muayene Kaydı</span>
+          </a>
+          <a href="#prescription" class="menu-link">
+            <i class="bi bi-capsule-pill"></i><span>Reçete</span>
+          </a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="doctor-sidebar-profile">
+            <span class="doctor-sidebar-avatar">{{ request.user.get_full_name|default:request.user.username|first|upper }}</span>
+            <span>
+              <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+              <small>{{ doctor_profile.specialization|default:"Doktor" }}</small>
+            </span>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="menu-link logout-link">
+              <i class="bi bi-box-arrow-left"></i><span>Çıkış Yap</span>
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="doctor-topbar-title">
+            <button type="button" class="mobile-menu-button" id="mobile-menu-button"
+              aria-controls="doctor-sidebar" aria-expanded="false" aria-label="Menüyü aç">
+              <i class="bi bi-list"></i>
+            </button>
+            <span class="topbar-page-name">Randevu Detayı</span>
+          </div>
+          <div class="user-area">
+            <div class="user-avatar">{{ request.user.get_full_name|default:request.user.username|first|upper }}</div>
+            <div class="user-information">
+              <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+              <span>{{ doctor_profile.department }}</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="page-content doctor-dashboard doctor-detail-page">
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <div class="doctor-detail-title">
+            <div>
+              <a href="{% url 'hospital:doctor_dashboard' %}#upcoming-appointments" class="back-link">
+                <i class="bi bi-arrow-left"></i> Randevulara dön
+              </a>
+              <h2>Randevu #{{ appointment.id|stringformat:"04d" }}</h2>
+              <p>Hasta bilgileri, klinik kayıtlar ve randevu işlemleri.</p>
+            </div>
+            <span class="status-badge status-{{ appointment.status }}">
+              <i class="bi bi-circle-fill"></i>{{ appointment.get_status_display }}
+            </span>
+          </div>
+
+          <section class="patient-overview-card">
+            <div class="patient-overview-main">
+              <span class="patient-overview-avatar">
+                {{ appointment.patient.get_full_name|default:appointment.patient.username|first|upper }}
+              </span>
+              <div>
+                <span class="detail-eyebrow">HASTA</span>
+                <h3>{{ appointment.patient.get_full_name|default:appointment.patient.username }}</h3>
+                <p>Hasta #{{ appointment.patient_id|stringformat:"04d" }}</p>
+              </div>
+            </div>
+            <div class="patient-contact">
+              <span><i class="bi bi-envelope"></i></span>
+              <div><small>E-posta adresi</small><strong>{{ appointment.patient.email|default:"Belirtilmemiş" }}</strong></div>
+            </div>
+            <div class="patient-contact">
+              <span><i class="bi bi-person-badge"></i></span>
+              <div><small>Kullanıcı adı</small><strong>{{ appointment.patient.username }}</strong></div>
+            </div>
+          </section>
+
+          <div class="appointment-facts">
+            <article><i class="bi bi-calendar3"></i><span>Tarih</span><strong>{{ appointment.appointment_date|date:"d.m.Y" }}</strong></article>
+            <article><i class="bi bi-clock"></i><span>Saat</span><strong>{{ appointment.appointment_time|time:"H:i" }}</strong></article>
+            <article><i class="bi bi-hospital"></i><span>Poliklinik</span><strong>{{ appointment.doctor.department }}</strong></article>
+            <article><i class="bi bi-activity"></i><span>Durum</span><strong>{{ appointment.get_status_display }}</strong></article>
+          </div>
+
+          <section class="doctor-panel-card complaint-card">
+            <div class="doctor-card-heading">
+              <div><h3>Hastanın Şikâyeti</h3><p>Randevu oluşturulurken iletilen açıklama</p></div>
+              <span class="panel-icon orange"><i class="bi bi-chat-left-text"></i></span>
+            </div>
+            <p>{{ appointment.note|default:"Hasta herhangi bir şikâyet veya açıklama yazmamış." }}</p>
+          </section>
+
+          {% if appointment.cancellation_reason %}
+            <section class="cancellation-notice">
+              <i class="bi bi-x-octagon"></i>
+              <div><strong>İptal nedeni</strong><p>{{ appointment.cancellation_reason }}</p></div>
+            </section>
+          {% endif %}
+
+          <section class="doctor-panel-card action-panel">
+            <div class="doctor-card-heading">
+              <div><h3>Randevu İşlemleri</h3><p>Randevunun mevcut durumuna uygun işlemler</p></div>
+            </div>
+            <div class="appointment-action-buttons">
+              {% if appointment.status == "pending" %}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="approve" />
+                  <button class="clinical-button approve-button"><i class="bi bi-check2-circle"></i> Randevuyu Onayla</button>
+                </form>
+              {% endif %}
+              {% if appointment.status == "approved" %}
+                <a href="#medical-record" class="clinical-button complete-button">
+                  <i class="bi bi-clipboard2-check"></i> Muayeneyi Tamamla
+                </a>
+              {% endif %}
+              {% if appointment.status == "pending" or appointment.status == "approved" %}
+                <button type="button" class="clinical-button cancel-appointment-button" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                  <i class="bi bi-x-circle"></i> Randevuyu İptal Et
+                </button>
+              {% endif %}
+              {% if appointment.status == "completed" %}
+                <span class="completed-message"><i class="bi bi-check-circle-fill"></i> Bu muayene tamamlandı.</span>
+              {% endif %}
+            </div>
+          </section>
+
+          <div class="clinical-grid">
+            <section class="doctor-panel-card" id="medical-record">
+              <div class="doctor-card-heading">
+                <div><h3>Muayene Notları</h3><p>Yalnızca yetkili doktorlar tarafından görüntülenir</p></div>
+                <span class="panel-icon purple"><i class="bi bi-clipboard2-pulse"></i></span>
+              </div>
+              <form method="post" class="clinical-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_medical_record" />
+                {% for field in medical_form %}
+                  <div class="clinical-field {% if field.name == 'follow_up_date' %}compact-field{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                  </div>
+                {% endfor %}
+                <div class="clinical-form-actions">
+                  <button class="clinical-button save-button" {% if appointment.status == "cancelled" %}disabled{% endif %}>
+                    <i class="bi bi-floppy"></i> Muayene Notlarını Kaydet
+                  </button>
+                  {% if appointment.status == "approved" %}
+                    <button name="action" value="complete" class="clinical-button complete-button">
+                      <i class="bi bi-clipboard2-check"></i> Muayeneyi Tamamla
+                    </button>
+                  {% endif %}
+                </div>
+              </form>
+            </section>
+
+            <section class="doctor-panel-card" id="prescription">
+              <div class="doctor-card-heading">
+                <div><h3>Reçete</h3><p>Birden fazla ilaç ekleyebilirsiniz</p></div>
+                <span class="panel-icon purple"><i class="bi bi-capsule-pill"></i></span>
+              </div>
+              <form method="post" class="clinical-form prescription-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_prescription" />
+                {{ prescription_formset.management_form }}
+                {% for item_form in prescription_formset %}
+                  <div class="medicine-form">
+                    {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    <div class="medicine-form-title">
+                      <strong>İlaç {{ forloop.counter }}</strong>
+                      {% if item_form.instance.pk %}
+                        <label class="delete-medicine">{{ item_form.DELETE }} Sil</label>
+                      {% endif %}
+                    </div>
+                    {% for field in item_form.visible_fields %}
+                      {% if field.name != "DELETE" %}
+                        <div class="clinical-field">
+                          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                          {{ field }}
+                          {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                {% endfor %}
+                <button class="clinical-button save-button" {% if appointment.status == "pending" or appointment.status == "cancelled" %}disabled{% endif %}>
+                  <i class="bi bi-prescription2"></i> Reçeteyi Kaydet
+                </button>
+              </form>
+            </section>
+          </div>
+
+          <section class="doctor-panel-card previous-records">
+            <div class="doctor-card-heading">
+              <div><h3>Önceki Muayeneler</h3><p>Hastanın son klinik kayıtları</p></div>
+              <span class="soft-badge">{{ previous_records|length }} kayıt</span>
+            </div>
+            {% if previous_records %}
+              {% for record in previous_records %}
+                <article class="previous-record-row">
+                  <time>{{ record.created_at|date:"d.m.Y" }}</time>
+                  <div><strong>{{ record.diagnosis|default:"Tanı belirtilmemiş" }}</strong><span>{{ record.treatment|truncatechars:100|default:"Tedavi bilgisi yok" }}</span></div>
+                  <small>Dr. {{ record.doctor }}</small>
+                </article>
+              {% endfor %}
+            {% else %}
+              <div class="compact-empty-state">
+                <i class="bi bi-archive"></i>
+                <div><strong>Önceki muayene bulunamadı</strong><span>Hastanın geçmiş klinik kaydı yok.</span></div>
+              </div>
+            {% endif %}
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content clinical-modal">
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="cancel" />
+            <div class="modal-header">
+              <div><h5>Randevuyu iptal et</h5><p>Hasta bu açıklamayı görebilecek.</p></div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body clinical-form">
+              <div class="clinical-field">{{ cancellation_form.cancellation_reason.label_tag }}{{ cancellation_form.cancellation_reason }}</div>
+              <div class="clinical-field">{{ cancellation_form.custom_reason.label_tag }}{{ cancellation_form.custom_reason }}</div>
+              {% for field in cancellation_form %}
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+              {% endfor %}
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="clinical-button neutral-button" data-bs-dismiss="modal">Vazgeç</button>
+              <button class="clinical-button cancel-appointment-button">İptal Et</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="sidebar-overlay" id="sidebar-overlay" aria-label="Menüyü kapat"></button>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const menuButton = document.getElementById("mobile-menu-button");
+      const sidebar = document.getElementById("doctor-sidebar");
+      const overlay = document.getElementById("sidebar-overlay");
+      function closeMenu() {
+        sidebar.classList.remove("sidebar-open");
+        overlay.classList.remove("overlay-visible");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+      menuButton.addEventListener("click", function () {
+        const open = sidebar.classList.toggle("sidebar-open");
+        overlay.classList.toggle("overlay-visible", open);
+        menuButton.setAttribute("aria-expanded", String(open));
+      });
+      overlay.addEventListener("click", closeMenu);
+    </script>
+  </body>
+</html>
