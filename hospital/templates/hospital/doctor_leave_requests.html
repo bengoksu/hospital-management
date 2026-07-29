@@ -1,0 +1,7 @@
+{% extends "hospital/doctor_base.html" %}
+{% block title %}İzin Talepleri{% endblock %}{% block page_name %}İzin Talebi{% endblock %}
+{% block content %}
+<div class="doctor-detail-title"><div><h2>İzin Taleplerim</h2><p>Talebiniz doğrudan yönetici paneline gönderilir.</p></div></div>
+<div class="clinical-grid"><section class="doctor-panel-card"><h3>Yeni izin talebi</h3><form method="post" class="clinical-form">{% csrf_token %}{{ form.as_p }}<button class="clinical-button save-button">Yöneticiye Gönder</button></form></section>
+<section class="doctor-panel-card"><h3>Talep geçmişi</h3>{% for item in leave_requests %}<div class="leave-status-row"><div><strong>{{ item.start_date|date:"d.m.Y" }} – {{ item.end_date|date:"d.m.Y" }}</strong><span>{{ item.reason|truncatechars:80 }}</span></div><span class="status-badge status-{{ item.status }}">{{ item.get_status_display }}</span></div>{% empty %}<p>Henüz izin talebiniz yok.</p>{% endfor %}</section></div>
+{% endblock %}

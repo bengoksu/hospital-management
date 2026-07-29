@@ -61,8 +61,8 @@
 
       <div class="statistic-content">
         <span>Aktif Reçete</span>
-        <strong>—</strong>
-        <small>Henüz kayıt bulunmuyor</small>
+        <strong>{{ active_prescriptions|length }}</strong>
+        <small>Güncel reçeteleriniz</small>
       </div>
     </article>
 
@@ -124,6 +124,64 @@
 
         <i class="bi bi-arrow-right action-arrow"></i>
       </a>
+
+      <a href="#active-prescriptions" class="quick-action-card">
+        <span class="quick-icon quick-orange">
+          <i class="bi bi-prescription2"></i>
+        </span>
+        <span>
+          <h4>Aktif Reçetelerim</h4>
+          <p>Doktorunuzun yazdığı ilaçları ve kullanım bilgilerini görün.</p>
+        </span>
+        <i class="bi bi-arrow-right action-arrow"></i>
+      </a>
+    </div>
+  </section>
+
+  <section id="active-prescriptions" class="section-block">
+    <div class="content-card">
+      <div class="content-card-header">
+        <div>
+          <h3>Aktif Reçetelerim</h3>
+          <p>Doktorlarınız tarafından oluşturulan güncel reçeteler.</p>
+        </div>
+        <span class="soft-badge">{{ active_prescriptions|length }} reçete</span>
+      </div>
+
+      {% if active_prescriptions %}
+        <div class="quick-actions-grid">
+          {% for prescription in active_prescriptions %}
+            <article class="quick-action-card">
+              <span class="quick-icon quick-orange"><i class="bi bi-capsule-pill"></i></span>
+              <span>
+                <h4>Dr. {{ prescription.doctor }}</h4>
+                <p>
+                  {{ prescription.doctor.department }} ·
+                  {{ prescription.appointment.appointment_date|date:"d.m.Y" }}
+                </p>
+                {% for item in prescription.items.all %}
+                  <div class="patient-prescription-item">
+                    <strong>{{ item.medicine_name }}</strong>
+                    <span>{{ item.dosage }} · {{ item.frequency }} · {{ item.duration }}</span>
+                    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                  </div>
+                {% empty %}
+                  <small>Reçeteye henüz ilaç eklenmemiş.</small>
+                {% endfor %}
+              </span>
+              <a href="{% url 'hospital:appointment_detail' prescription.appointment_id %}" class="detail-button" title="Randevu ve reçete detayı">
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-prescription2"></i></div>
+          <h4>Aktif reçeteniz bulunmuyor</h4>
+          <p>Doktorunuz reçete oluşturduğunda ilaçlarınız burada görünecek.</p>
+        </div>
+      {% endif %}
     </div>
   </section>
 

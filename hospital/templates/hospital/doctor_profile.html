@@ -1,0 +1,3 @@
+{% extends "hospital/doctor_base.html" %}
+{% block title %}Profilim{% endblock %}{% block page_name %}Profilim{% endblock %}
+{% block content %}<section class="doctor-panel-card"><div class="doctor-card-heading"><div><h2>Profil Bilgilerim</h2><p>{{ doctor_profile.department|default:"Bölüm atanmamış" }} · {{ doctor_profile.specialization|default:"Uzmanlık belirtilmemiş" }}</p></div></div><form method="post" class="clinical-form">{% csrf_token %}{{ form.as_p }}<button class="clinical-button save-button">Bilgilerimi Güncelle</button></form></section>{% endblock %}

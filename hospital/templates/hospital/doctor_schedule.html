@@ -1,0 +1,10 @@
+{% extends "hospital/doctor_base.html" %}
+{% block title %}Çalışma Takvimi{% endblock %}{% block page_name %}Çalışma Takvimi{% endblock %}
+{% block content %}
+<div class="doctor-detail-title"><div><h2>Çalışma Takvimi</h2><p>Hasta kabul ettiğiniz gün ve saatleri yönetin.</p></div></div>
+<div class="clinical-grid">
+<section class="doctor-panel-card"><div class="doctor-card-heading"><div><h3>Yeni çalışma saati</h3></div></div><form method="post" class="clinical-form">{% csrf_token %}{{ form.as_p }}<button class="clinical-button save-button"><i class="bi bi-plus-lg"></i> Ekle</button></form></section>
+<section class="doctor-panel-card"><div class="doctor-card-heading"><div><h3>Haftalık programım</h3></div></div>
+{% for item in schedules %}<div class="leave-status-row"><div><strong>{{ item.get_weekday_display }}</strong><span>{{ item.start_time|time:"H:i" }} – {{ item.end_time|time:"H:i" }}</span></div><form method="post" action="{% url 'hospital:delete_doctor_schedule' item.id %}">{% csrf_token %}<button class="clinical-button cancel-appointment-button">Sil</button></form></div>{% empty %}<div class="compact-empty-state"><i class="bi bi-calendar"></i><div><strong>Program girilmedi</strong><span>İlk çalışma saatinizi ekleyin.</span></div></div>{% endfor %}
+</section></div>
+{% endblock %}

@@ -35,14 +35,12 @@ class DoctorAppointmentWorkflowTests(TestCase):
             role="patient",
             email="patient@example.com",
         )
-        self.doctor = DoctorProfile.objects.create(
-            user=self.doctor_user,
-            department=department,
-        )
-        self.other_doctor = DoctorProfile.objects.create(
-            user=self.other_doctor_user,
-            department=department,
-        )
+        self.doctor = self.doctor_user.doctor_profile
+        self.doctor.department = department
+        self.doctor.save(update_fields=["department"])
+        self.other_doctor = self.other_doctor_user.doctor_profile
+        self.other_doctor.department = department
+        self.other_doctor.save(update_fields=["department"])
         self.appointment = Appointment.objects.create(
             patient=self.patient,
             doctor=self.doctor,
@@ -142,6 +140,11 @@ class DoctorAppointmentWorkflowTests(TestCase):
         self.assertRedirects(response, self.detail_url)
         prescription = Prescription.objects.get(appointment=self.appointment)
         self.assertEqual(PrescriptionItem.objects.filter(prescription=prescription).count(), 2)
+        self.client.force_login(self.patient)
+        dashboard = self.client.get(reverse("hospital:patient_dashboard"))
+        self.assertContains(dashboard, "Aktif Reçetelerim")
+        self.assertContains(dashboard, "İlaç A")
+        self.assertContains(dashboard, "Günde 2 kez")
 
     def test_patient_sees_cancellation_reason_but_not_private_doctor_note(self):
         self.appointment.status = "cancelled"
@@ -162,5 +165,23 @@ class DoctorAppointmentWorkflowTests(TestCase):
 
         self.assertContains(response, "Acil durum oluştu")
         self.assertNotContains(response, "Hastaya gösterilmemeli")
+
+
+class AutomaticDoctorProfileTests(TestCase):
+    def test_new_doctor_is_immediately_available_for_appointments(self):
+        doctor_user = CustomUser.objects.create_user(
+            username="new-auto-doctor",
+            password="test-password",
+            role="doctor",
+        )
+
+        profile = DoctorProfile.objects.get(user=doctor_user)
+
+        self.assertEqual(profile.department.name, "Genel Poliklinik")
+        self.assertTrue(
+            Appointment._meta.get_field("doctor").remote_field.model.objects.filter(
+                user=doctor_user,
+            ).exists()
+        )
 
 # Create your tests here.

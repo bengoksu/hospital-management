@@ -59,7 +59,6 @@ class Appointment(models.Model):
         on_delete=models.PROTECT,
         related_name="appointments",
     )
-
     appointment_date = models.DateField()
     appointment_time = models.TimeField()
 
@@ -72,10 +71,7 @@ class Appointment(models.Model):
     note = models.TextField(
         blank=True,
     )
-
-    cancellation_reason = models.TextField(
-        blank=True,
-    )
+    cancellation_reason = models.TextField(blank=True)
 
     class Meta:
         constraints = [
@@ -99,22 +95,9 @@ class Appointment(models.Model):
 
 
 class MedicalRecord(models.Model):
-    appointment = models.OneToOneField(
-        Appointment,
-        on_delete=models.CASCADE,
-        related_name="medical_record",
-    )
-    doctor = models.ForeignKey(
-        DoctorProfile,
-        on_delete=models.PROTECT,
-        related_name="medical_records",
-    )
-    patient = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="medical_records",
-        limit_choices_to={"role": "patient"},
-    )
+    appointment = models.OneToOneField(Appointment, on_delete=models.CASCADE, related_name="medical_record")
+    doctor = models.ForeignKey(DoctorProfile, on_delete=models.PROTECT, related_name="medical_records")
+    patient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="medical_records")
     complaint = models.TextField(blank=True)
     examination_result = models.TextField(blank=True)
     diagnosis = models.TextField(blank=True)
@@ -129,22 +112,9 @@ class MedicalRecord(models.Model):
 
 
 class Prescription(models.Model):
-    appointment = models.OneToOneField(
-        Appointment,
-        on_delete=models.CASCADE,
-        related_name="prescription",
-    )
-    doctor = models.ForeignKey(
-        DoctorProfile,
-        on_delete=models.PROTECT,
-        related_name="prescriptions",
-    )
-    patient = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="prescriptions",
-        limit_choices_to={"role": "patient"},
-    )
+    appointment = models.OneToOneField(Appointment, on_delete=models.CASCADE, related_name="prescription")
+    doctor = models.ForeignKey(DoctorProfile, on_delete=models.PROTECT, related_name="prescriptions")
+    patient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="prescriptions")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -153,11 +123,7 @@ class Prescription(models.Model):
 
 
 class PrescriptionItem(models.Model):
-    prescription = models.ForeignKey(
-        Prescription,
-        on_delete=models.CASCADE,
-        related_name="items",
-    )
+    prescription = models.ForeignKey(Prescription, on_delete=models.CASCADE, related_name="items")
     medicine_name = models.CharField(max_length=150)
     dosage = models.CharField(max_length=100)
     frequency = models.CharField(max_length=150)
@@ -166,3 +132,61 @@ class PrescriptionItem(models.Model):
 
     def __str__(self):
         return self.medicine_name
+
+
+class WorkSchedule(models.Model):
+    WEEKDAYS = [(0, "Pazartesi"), (1, "Salı"), (2, "Çarşamba"), (3, "Perşembe"), (4, "Cuma"), (5, "Cumartesi"), (6, "Pazar")]
+    doctor = models.ForeignKey(DoctorProfile, on_delete=models.CASCADE, related_name="work_schedules")
+    weekday = models.PositiveSmallIntegerField(choices=WEEKDAYS)
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("weekday", "start_time")
+        constraints = [
+            models.UniqueConstraint(fields=("doctor", "weekday", "start_time"), name="unique_doctor_schedule_start")
+        ]
+
+    def __str__(self):
+        return f"{self.doctor} - {self.get_weekday_display()}"
+
+
+class LeaveRequest(models.Model):
+    STATUS_CHOICES = [("pending", "Bekliyor"), ("approved", "Onaylandı"), ("rejected", "Reddedildi")]
+    doctor = models.ForeignKey(DoctorProfile, on_delete=models.CASCADE, related_name="leave_requests")
+    start_date = models.DateField()
+    end_date = models.DateField()
+    reason = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+    admin_note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return f"{self.doctor} - {self.start_date}/{self.end_date}"
+
+
+class Message(models.Model):
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sent_hospital_messages")
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="received_hospital_messages")
+    subject = models.CharField(max_length=150)
+    body = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+
+
+class Notification(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="hospital_notifications")
+    title = models.CharField(max_length=150)
+    body = models.TextField(blank=True)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)

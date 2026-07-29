@@ -75,12 +75,17 @@
             <span>Randevularım</span>
           </a>
 
+          <a href="{% url 'hospital:patient_dashboard' %}#active-prescriptions" class="menu-link">
+            <i class="bi bi-prescription2"></i>
+            <span>Aktif Reçetelerim</span>
+          </a>
+
           <a href="{% url 'hospital:patient_profile' %}" class="menu-link">
             <i class="bi bi-person"></i>
             <span>Profilim</span>
           </a>
 
-          <a href="mailto:destek@goksuhastanesi.local" class="menu-link">
+          <a href="{% url 'hospital:messages' %}" class="menu-link">
             <i class="bi bi-chat-dots"></i>
             <span>Mesajlar</span>
           </a>
@@ -134,7 +139,7 @@
 
           <div class="topbar-actions">
             <a
-              href="{% url 'hospital:patient_dashboard' %}#appointments"
+              href="{% url 'hospital:notifications' %}"
               class="notification-button"
               aria-label="Randevu bildirimlerini görüntüle"
             >
