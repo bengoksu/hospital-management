@@ -10,22 +10,22 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-from pathlib import Path
+from pathlib import Path#Burada Python’ın pathlib kütüphanesinden Path sınıfını alıyoruz.Path, bilgisayardaki dosya ve klasör yollarını daha kolay oluşturmak için kullanılır.
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent#BASE_DIR, projenin ana klasörünü gösterir.
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-z9+ejuc-$mn2*#@5i9)^+&0sg#vbjyj^niy81**z+jj(3(%eur'
+SECRET_KEY = 'django-insecure-z9+ejuc-$mn2*#@5i9)^+&0sg#vbjyj^niy81**z+jj(3(%eur'#SECRET_KEY, Django’nun güvenlik işlemlerinde kullandığı gizli anahtardır.
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = True#Bu ayar Django’nun hata ayıklama modunu kontrol eder.true olduğunda ayrıntılı mesa,false olursa genelde server error.
 
-ALLOWED_HOSTS = [
+ALLOWED_HOSTS = [#Bu liste, Django projesine hangi adreslerden erişilmesine izin verildiğini belirtir.
     "185.22.184.158",
     "localhost",
     "127.0.0.1",
@@ -34,13 +34,13 @@ ALLOWED_HOSTS = [
 
 # Application definition
 
-INSTALLED_APPS = [
+INSTALLED_APPS = [#Django yalnızca burada kayıtlı uygulamaları proje parçası olarak kabul eder.
     'django.contrib.admin',
     'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    'django.contrib.contenttypes',#Django’nun modelleri tanımasına yardımcı olur.
+    'django.contrib.sessions',#Kullanıcının oturum bilgisini tutar.
+    'django.contrib.messages',#Kullanıcıya geçici bildirim mesajları göstermeyi sağlar.
+    'django.contrib.staticfiles',#CSS, JavaScript ve resim gibi statik dosyaları yönetir.
     "accounts",
     "hospital",
     #Bu projede accounts uygulaması var.
