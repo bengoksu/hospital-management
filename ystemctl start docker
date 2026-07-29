@@ -1,0 +1,22 @@
+[0;1;32m●[0m docker.service - Docker Application Container Engine
+     Loaded: loaded (/lib/systemd/system/docker.service; enabled; vendor preset: enabled)
+     Active: [0;1;32mactive (running)[0m since Wed 2026-07-29 12:42:27 UTC; 1min 22s ago
+TriggeredBy: [0;1;32m●[0m docker.socket
+       Docs: https://docs.docker.com
+   Main PID: 152180 (dockerd)
+      Tasks: 10
+     Memory: 28.9M
+        CPU: 745ms
+     CGroup: /system.slice/docker.service
+             └─152180 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+
+Jul 29 12:42:26 ns1.localhost.com dockerd[152180]: time="2026-07-29T12:42:26.231854401Z" level=info msg="Restoring containers: start."
+Jul 29 12:42:26 ns1.localhost.com dockerd[152180]: time="2026-07-29T12:42:26.258126353Z" level=info msg="Deleting nftables IPv4 rules" error="running nft: /dev/stdin:1:17-30: Error: Could not process rule: No such file or directory\ndelete table ip docker-bridges\n                ^^^^^^^^^^^^^^\n exit status 1"
+Jul 29 12:42:26 ns1.localhost.com dockerd[152180]: time="2026-07-29T12:42:26.274178417Z" level=info msg="Deleting nftables IPv6 rules" error="running nft: /dev/stdin:1:18-31: Error: Could not process rule: No such file or directory\ndelete table ip6 docker-bridges\n                 ^^^^^^^^^^^^^^\n exit status 1"
+Jul 29 12:42:26 ns1.localhost.com dockerd[152180]: time="2026-07-29T12:42:26.685854810Z" level=info msg="Loading containers: done."
+Jul 29 12:42:26 ns1.localhost.com dockerd[152180]: time="2026-07-29T12:42:26.715167953Z" level=info msg="Docker daemon" commit=3d80467 containerd-snapshotter=true storage-driver=overlayfs version=29.6.2
+Jul 29 12:42:26 ns1.localhost.com dockerd[152180]: time="2026-07-29T12:42:26.715347065Z" level=info msg="Initializing buildkit"
+Jul 29 12:42:27 ns1.localhost.com dockerd[152180]: time="2026-07-29T12:42:27.022148170Z" level=info msg="Completed buildkit initialization"
+Jul 29 12:42:27 ns1.localhost.com dockerd[152180]: time="2026-07-29T12:42:27.035038032Z" level=info msg="Daemon has completed initialization"
+Jul 29 12:42:27 ns1.localhost.com dockerd[152180]: time="2026-07-29T12:42:27.035176910Z" level=info msg="API listen on /run/docker.sock"
+Jul 29 12:42:27 ns1.localhost.com systemd[1]: Started Docker Application Container Engine.
