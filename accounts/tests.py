@@ -24,11 +24,10 @@ class DoctorDashboardTests(TestCase):
             role="patient",
         )
         department = Department.objects.create(name="Kardiyoloji")
-        self.doctor = DoctorProfile.objects.create(
-            user=self.doctor_user,
-            department=department,
-            specialization="Kardiyoloji Uzmanı",
-        )
+        self.doctor = self.doctor_user.doctor_profile
+        self.doctor.department = department
+        self.doctor.specialization = "Kardiyoloji Uzmanı"
+        self.doctor.save(update_fields=("department", "specialization"))
 
     def test_doctor_is_redirected_to_doctor_dashboard(self):
         self.client.force_login(self.doctor_user)

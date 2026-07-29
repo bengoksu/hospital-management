@@ -134,41 +134,6 @@ class PrescriptionItem(models.Model):
         return self.medicine_name
 
 
-class WorkSchedule(models.Model):
-    WEEKDAYS = [(0, "Pazartesi"), (1, "Salı"), (2, "Çarşamba"), (3, "Perşembe"), (4, "Cuma"), (5, "Cumartesi"), (6, "Pazar")]
-    doctor = models.ForeignKey(DoctorProfile, on_delete=models.CASCADE, related_name="work_schedules")
-    weekday = models.PositiveSmallIntegerField(choices=WEEKDAYS)
-    start_time = models.TimeField()
-    end_time = models.TimeField()
-    is_active = models.BooleanField(default=True)
-
-    class Meta:
-        ordering = ("weekday", "start_time")
-        constraints = [
-            models.UniqueConstraint(fields=("doctor", "weekday", "start_time"), name="unique_doctor_schedule_start")
-        ]
-
-    def __str__(self):
-        return f"{self.doctor} - {self.get_weekday_display()}"
-
-
-class LeaveRequest(models.Model):
-    STATUS_CHOICES = [("pending", "Bekliyor"), ("approved", "Onaylandı"), ("rejected", "Reddedildi")]
-    doctor = models.ForeignKey(DoctorProfile, on_delete=models.CASCADE, related_name="leave_requests")
-    start_date = models.DateField()
-    end_date = models.DateField()
-    reason = models.TextField()
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
-    admin_note = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ("-created_at",)
-
-    def __str__(self):
-        return f"{self.doctor} - {self.start_date}/{self.end_date}"
-
-
 class Message(models.Model):
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sent_hospital_messages")
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="received_hospital_messages")

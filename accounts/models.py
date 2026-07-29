@@ -6,7 +6,6 @@ class CustomUser(AbstractUser):
     ROLE_CHOICES = [
         ("patient", "Hasta"),
         ("doctor", "Doktor"),
-        ("secretary", "Sekreter"),
         ("admin", "Admin"),
     ]
 

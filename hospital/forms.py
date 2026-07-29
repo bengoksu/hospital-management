@@ -3,8 +3,8 @@ from django import forms
 from accounts.models import CustomUser
 
 from .models import (
-    Appointment, LeaveRequest, MedicalRecord, Message, Prescription,
-    PrescriptionItem, WorkSchedule,
+    Appointment, MedicalRecord, Message, Prescription,
+    PrescriptionItem,
 )
 
 
@@ -46,18 +46,6 @@ class AppointmentForm(forms.ModelForm):
                 appointment_time=appointment_time,
             ).exists():
                 raise forms.ValidationError("Bu doktorun seçtiğiniz tarih ve saatte başka bir randevusu var.")
-            schedules = WorkSchedule.objects.filter(
-                doctor=doctor, weekday=appointment_date.weekday(), is_active=True,
-            )
-            if schedules.exists() and not schedules.filter(
-                start_time__lte=appointment_time, end_time__gt=appointment_time,
-            ).exists():
-                self.add_error("appointment_time", "Seçtiğiniz saat doktorun çalışma takvimi dışında.")
-            if LeaveRequest.objects.filter(
-                doctor=doctor, status="approved",
-                start_date__lte=appointment_date, end_date__gte=appointment_date,
-            ).exists():
-                self.add_error("appointment_date", "Doktor seçtiğiniz tarihte izinli.")
         return cleaned
 
 
@@ -141,34 +129,6 @@ PrescriptionItemFormSet = forms.inlineformset_factory(
 )
 
 
-class WorkScheduleForm(forms.ModelForm):
-    class Meta:
-        model = WorkSchedule
-        fields = ("weekday", "start_time", "end_time", "is_active")
-        labels = {"weekday": "Gün", "start_time": "Başlangıç", "end_time": "Bitiş", "is_active": "Aktif"}
-        widgets = {"start_time": forms.TimeInput(attrs={"type": "time"}), "end_time": forms.TimeInput(attrs={"type": "time"})}
-
-    def clean(self):
-        cleaned = super().clean()
-        if cleaned.get("start_time") and cleaned.get("end_time") and cleaned["start_time"] >= cleaned["end_time"]:
-            self.add_error("end_time", "Bitiş saati başlangıç saatinden sonra olmalıdır.")
-        return cleaned
-
-
-class LeaveRequestForm(forms.ModelForm):
-    class Meta:
-        model = LeaveRequest
-        fields = ("start_date", "end_date", "reason")
-        labels = {"start_date": "Başlangıç tarihi", "end_date": "Bitiş tarihi", "reason": "İzin nedeni"}
-        widgets = {"start_date": forms.DateInput(attrs={"type": "date"}), "end_date": forms.DateInput(attrs={"type": "date"}), "reason": forms.Textarea(attrs={"rows": 4})}
-
-    def clean(self):
-        cleaned = super().clean()
-        if cleaned.get("start_date") and cleaned.get("end_date") and cleaned["start_date"] > cleaned["end_date"]:
-            self.add_error("end_date", "Bitiş tarihi başlangıç tarihinden önce olamaz.")
-        return cleaned
-
-
 class MessageForm(forms.ModelForm):
     class Meta:
         model = Message
@@ -178,5 +138,5 @@ class MessageForm(forms.ModelForm):
 
     def __init__(self, *args, sender=None, **kwargs):
         super().__init__(*args, **kwargs)
-        allowed_roles = ["doctor", "secretary"] if sender and sender.role == "patient" else ["patient", "doctor", "secretary"]
+        allowed_roles = ["doctor"] if sender and sender.role == "patient" else ["patient", "doctor"]
         self.fields["recipient"].queryset = CustomUser.objects.filter(role__in=allowed_roles).exclude(pk=getattr(sender, "pk", None))

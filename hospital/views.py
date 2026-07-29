@@ -7,11 +7,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import (
-    AppointmentForm, CancellationForm, DoctorProfileForm, LeaveRequestForm,
+    AppointmentForm, CancellationForm, DoctorProfileForm,
     MedicalRecordForm, MessageForm, PatientProfileForm, PrescriptionItemFormSet,
-    WorkScheduleForm,
 )
-from .models import Appointment, LeaveRequest, MedicalRecord, Message, Notification, Prescription, WorkSchedule
+from .models import Appointment, MedicalRecord, Message, Notification, Prescription
 
 
 def _is_patient(user):
@@ -192,51 +191,8 @@ def _doctor_profile_or_redirect(request):
 
 
 @login_required
-def doctor_schedule(request):
-    if not _is_doctor(request.user):
-        return redirect("accounts:dashboard_redirect")
-    profile = _doctor_profile_or_redirect(request)
-    if not profile:
-        return redirect("hospital:doctor_dashboard")
-    form = WorkScheduleForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        schedule = form.save(commit=False)
-        schedule.doctor = profile
-        schedule.save()
-        messages.success(request, "Çalışma saati eklendi.")
-        return redirect("hospital:doctor_schedule")
-    return render(request, "hospital/doctor_schedule.html", {"form": form, "schedules": profile.work_schedules.all(), "doctor_profile": profile})
-
-
-@login_required
-def delete_doctor_schedule(request, schedule_id):
-    if request.method == "POST" and _is_doctor(request.user):
-        profile = _doctor_profile_or_redirect(request)
-        get_object_or_404(WorkSchedule, id=schedule_id, doctor=profile).delete()
-        messages.success(request, "Çalışma saati kaldırıldı.")
-    return redirect("hospital:doctor_schedule")
-
-
-@login_required
-def doctor_leave_requests(request):
-    if not _is_doctor(request.user):
-        return redirect("accounts:dashboard_redirect")
-    profile = _doctor_profile_or_redirect(request)
-    if not profile:
-        return redirect("hospital:doctor_dashboard")
-    form = LeaveRequestForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        leave = form.save(commit=False)
-        leave.doctor = profile
-        leave.save()
-        messages.success(request, "İzin talebiniz yönetici onayına gönderildi.")
-        return redirect("hospital:doctor_leave_requests")
-    return render(request, "hospital/doctor_leave_requests.html", {"form": form, "leave_requests": profile.leave_requests.all(), "doctor_profile": profile})
-
-
-@login_required
 def messages_inbox(request):
-    if request.user.role not in ("doctor", "patient", "secretary"):
+    if request.user.role not in ("doctor", "patient"):
         return redirect("accounts:dashboard_redirect")
     form = MessageForm(request.POST or None, sender=request.user)
     if request.method == "POST" and form.is_valid():

@@ -33,12 +33,6 @@
           <a href="#upcoming-appointments" class="menu-link">
             <i class="bi bi-capsule-pill"></i><span>Reçete Yazma</span>
           </a>
-          <a href="{% url 'hospital:doctor_schedule' %}" class="menu-link">
-            <i class="bi bi-calendar-week"></i><span>Çalışma Takvimi</span>
-          </a>
-          <a href="{% url 'hospital:doctor_leave_requests' %}" class="menu-link">
-            <i class="bi bi-calendar2-minus"></i><span>İzin Talebi</span>
-          </a>
           <a href="{% url 'hospital:messages' %}" class="menu-link">
             <i class="bi bi-chat-dots"></i><span>Mesajlar</span>
           </a>
@@ -192,17 +186,6 @@
                 </div>
               </section>
 
-              <section class="doctor-panel-card leave-card" id="leave-status">
-                <div class="doctor-card-heading">
-                  <div><h3>İzin Talebi</h3><p>Güncel talep durumunuz</p></div>
-                  <span class="panel-icon orange"><i class="bi bi-calendar2-minus"></i></span>
-                </div>
-                <div class="leave-status-row">
-                  <span class="leave-status-icon"><i class="bi bi-calendar-plus"></i></span>
-                  <div><strong>Aktif talep bulunmuyor</strong><span>Henüz oluşturulmuş bir izin talebiniz yok.</span></div>
-                  <span class="status-badge leave-neutral">Talep yok</span>
-                </div>
-              </section>
             </div>
           </div>
         </main>
