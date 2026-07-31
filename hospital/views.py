@@ -8,9 +8,9 @@ from django.utils import timezone
 
 from .forms import (
     AppointmentForm, CancellationForm, DoctorProfileForm,
-    MedicalRecordForm, MessageForm, PatientProfileForm, PrescriptionItemFormSet,
+    MedicalRecordForm, PatientProfileForm, PrescriptionItemFormSet,
 )
-from .models import Appointment, MedicalRecord, Message, Notification, Prescription
+from .models import Appointment, MedicalRecord, Notification, Prescription
 
 
 def _is_patient(user):
@@ -191,25 +191,6 @@ def _doctor_profile_or_redirect(request):
 
 
 @login_required
-def messages_inbox(request):
-    if request.user.role not in ("doctor", "patient"):
-        return redirect("accounts:dashboard_redirect")
-    form = MessageForm(request.POST or None, sender=request.user)
-    if request.method == "POST" and form.is_valid():
-        item = form.save(commit=False)
-        item.sender = request.user
-        item.save()
-        Notification.objects.create(user=item.recipient, title=f"Yeni mesaj: {item.subject}", body=f"Gönderen: {request.user}")
-        messages.success(request, "Mesajınız gönderildi.")
-        return redirect("hospital:messages")
-    received = Message.objects.filter(recipient=request.user).select_related("sender")
-    sent = Message.objects.filter(sender=request.user).select_related("recipient")
-    received.filter(is_read=False).update(is_read=True)
-    template = "hospital/messages.html" if _is_doctor(request.user) else "hospital/patient_messages.html"
-    return render(request, template, {"form": form, "received_messages": received, "sent_messages": sent, "doctor_profile": getattr(request.user, "doctor_profile", None)})
-
-
-@login_required
 def doctor_profile(request):
     if not _is_doctor(request.user):
         return redirect("accounts:dashboard_redirect")
@@ -226,7 +207,10 @@ def notifications(request):
     items = Notification.objects.filter(user=request.user)
     items.filter(is_read=False).update(is_read=True)
     template = "hospital/notifications.html" if _is_doctor(request.user) else "hospital/patient_notifications.html"
-    return render(request, template, {"notifications": items, "doctor_profile": getattr(request.user, "doctor_profile", None)})
+    return render(request, template, {
+        "notifications": items,
+        "doctor_profile": getattr(request.user, "doctor_profile", None),
+    })
 
 
 @login_required

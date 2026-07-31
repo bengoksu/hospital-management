@@ -13,7 +13,6 @@ urlpatterns = [
     ),
     path("doctor/appointments/<int:appointment_id>/", views.doctor_appointment_detail, name="doctor_appointment_detail"),
     path("doctor/profile/", views.doctor_profile, name="doctor_profile"),
-    path("messages/", views.messages_inbox, name="messages"),
     path("notifications/", views.notifications, name="notifications"),
     path(
         "patient/dashboard/",

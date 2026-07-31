@@ -74,7 +74,6 @@
             <i class="bi bi-calendar-check"></i>
             <span>Randevularım</span>
           </a>
-
           <a href="{% url 'hospital:patient_dashboard' %}#active-prescriptions" class="menu-link">
             <i class="bi bi-prescription2"></i>
             <span>Aktif Reçetelerim</span>
@@ -83,11 +82,6 @@
           <a href="{% url 'hospital:patient_profile' %}" class="menu-link">
             <i class="bi bi-person"></i>
             <span>Profilim</span>
-          </a>
-
-          <a href="{% url 'hospital:messages' %}" class="menu-link">
-            <i class="bi bi-chat-dots"></i>
-            <span>Mesajlar</span>
           </a>
         </nav>
 
@@ -202,25 +196,6 @@
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
     ></script>
-
-    <script>
-      const menuButton = document.getElementById("mobile-menu-button");
-      const sidebar = document.getElementById("patient-sidebar");
-      const sidebarOverlay = document.getElementById("sidebar-overlay");
-
-      function closeMobileMenu() {
-        sidebar.classList.remove("sidebar-open");
-        sidebarOverlay.classList.remove("overlay-visible");
-        menuButton.setAttribute("aria-expanded", "false");
-      }
-
-      menuButton.addEventListener("click", function () {
-        const isOpen = sidebar.classList.toggle("sidebar-open");
-        sidebarOverlay.classList.toggle("overlay-visible", isOpen);
-        menuButton.setAttribute("aria-expanded", String(isOpen));
-      });
-
-      sidebarOverlay.addEventListener("click", closeMobileMenu);
-    </script>
+    <script src="{% static 'hospital/js/main.js' %}"></script>
   </body>
 </html>

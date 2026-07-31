@@ -16,7 +16,6 @@
       <p class="menu-title">MENÜ</p>
       <a href="{% url 'hospital:doctor_dashboard' %}" class="menu-link"><i class="bi bi-calendar2-check"></i><span>Randevularım</span></a>
       <a href="{% url 'hospital:doctor_dashboard' %}#upcoming-appointments" class="menu-link"><i class="bi bi-capsule-pill"></i><span>Reçete Yazma</span></a>
-      <a href="{% url 'hospital:messages' %}" class="menu-link"><i class="bi bi-chat-dots"></i><span>Mesajlaşma</span></a>
       <a href="{% url 'hospital:doctor_profile' %}" class="menu-link"><i class="bi bi-person"></i><span>Profilim</span></a>
       <a href="{% url 'hospital:notifications' %}" class="menu-link"><i class="bi bi-bell"></i><span>Bildirimler</span></a>
     </nav>
@@ -35,8 +34,5 @@
 </div>
 <button class="sidebar-overlay" id="sidebar-overlay"></button>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-const button=document.getElementById("mobile-menu-button"),sidebar=document.getElementById("doctor-sidebar"),overlay=document.getElementById("sidebar-overlay");
-button.addEventListener("click",()=>{sidebar.classList.toggle("sidebar-open");overlay.classList.toggle("overlay-visible")});overlay.addEventListener("click",()=>{sidebar.classList.remove("sidebar-open");overlay.classList.remove("overlay-visible")});
-</script>
+<script src="{% static 'hospital/js/main.js' %}"></script>
 </body></html>

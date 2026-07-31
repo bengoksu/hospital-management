@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import (
     Appointment, Department, DoctorProfile, MedicalRecord,
-    Message, Notification, Prescription, PrescriptionItem,
+    Notification, Prescription, PrescriptionItem,
 )
 
 
@@ -63,5 +63,4 @@ class AppointmentAdmin(admin.ModelAdmin):
 admin.site.register(MedicalRecord)
 admin.site.register(Prescription)
 admin.site.register(PrescriptionItem)
-admin.site.register(Message)
 admin.site.register(Notification)

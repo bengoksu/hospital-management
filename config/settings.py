@@ -47,7 +47,7 @@ INSTALLED_APPS = [#Django yalnızca burada kayıtlı uygulamaları proje parças
     #Bu projede hospital uygulaması var.
 ]
 
-MIDDLEWARE = [
+MIDDLEWARE = [#Middleware’ler, tarayıcıdan gelen istek ile view arasında çalışan kontrol katmanlarıdır.
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -59,7 +59,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'config.urls'
 
-TEMPLATES = [
+TEMPLATES = [#Bu bölüm HTML şablonlarının nasıl bulunacağını ve çalıştırılacağını belirler.
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [],
@@ -74,16 +74,16 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'config.wsgi.application'
+WSGI_APPLICATION = 'config.wsgi.application'#WSGI özellikle geleneksel senkron Django uygulamalarının sunucu ile iletişim kurmasını sağlar.
 
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    'default': {#Hangi veritabanı sisteminin kullanılacağını belirtir.
+        'ENGINE': 'django.db.backends.sqlite3',#Hangi veritabanı sisteminin kullanılacağını belirtir.
+        'NAME': BASE_DIR / 'db.sqlite3',#Veritabanı dosyasının nerede olduğunu belirtir.
     }
 }
 

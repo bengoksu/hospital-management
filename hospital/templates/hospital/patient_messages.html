@@ -1,8 +1,0 @@
-{% extends "hospital/base.html" %}
-{% block title %}Mesajlaşma | Göksu Hastanesi{% endblock %}
-{% block content %}
-<div class="doctor-detail-title"><div><h2>Mesajlaşma</h2><p>Doktorunuzla iletişim kurun.</p></div></div>
-<div class="clinical-grid"><section class="doctor-panel-card"><h3>Yeni Mesaj</h3><form method="post" class="clinical-form">{% csrf_token %}{{ form.as_p }}<button class="clinical-button save-button">Gönder</button></form></section>
-<section class="doctor-panel-card"><h3>Gelen Mesajlar</h3>{% for item in received_messages %}<article class="previous-record-row"><time>{{ item.created_at|date:"d.m H:i" }}</time><div><strong>{{ item.subject }}</strong><span>{{ item.body }}</span></div><small>{{ item.sender }}</small></article>{% empty %}<p>Gelen mesaj yok.</p>{% endfor %}</section></div>
-<section class="doctor-panel-card mt-4"><h3>Gönderilen Mesajlar</h3>{% for item in sent_messages %}<article class="previous-record-row"><time>{{ item.created_at|date:"d.m H:i" }}</time><div><strong>{{ item.subject }}</strong><span>{{ item.body }}</span></div><small>{{ item.recipient }}</small></article>{% empty %}<p>Gönderilmiş mesaj yok.</p>{% endfor %}</section>
-{% endblock %}

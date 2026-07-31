@@ -33,9 +33,6 @@
           <a href="#upcoming-appointments" class="menu-link">
             <i class="bi bi-capsule-pill"></i><span>Reçete Yazma</span>
           </a>
-          <a href="{% url 'hospital:messages' %}" class="menu-link">
-            <i class="bi bi-chat-dots"></i><span>Mesajlar</span>
-          </a>
           <a href="{% url 'hospital:doctor_profile' %}" class="menu-link">
             <i class="bi bi-person"></i><span>Profilim</span>
           </a>
@@ -74,7 +71,7 @@
           </div>
 
           <div class="topbar-actions">
-            <a href="#messages" class="notification-button" aria-label="Bildirimleri görüntüle">
+            <a href="{% url 'hospital:notifications' %}" class="notification-button" aria-label="Bildirimleri görüntüle">
               <i class="bi bi-bell"></i>
               {% if pending_count %}<span class="notification-dot"></span>{% endif %}
             </a>
@@ -174,40 +171,12 @@
               {% endif %}
             </section>
 
-            <div class="doctor-side-column">
-              <section class="doctor-panel-card" id="messages">
-                <div class="doctor-card-heading">
-                  <div><h3>Son Mesajlar</h3><p>Hasta iletişim kutusu</p></div>
-                  <span class="panel-icon purple"><i class="bi bi-chat-heart"></i></span>
-                </div>
-                <div class="compact-empty-state">
-                  <i class="bi bi-chat-square-text"></i>
-                  <div><strong>Yeni mesajınız yok</strong><span>Mesajlarınız burada listelenecek.</span></div>
-                </div>
-              </section>
-
-            </div>
           </div>
         </main>
       </div>
     </div>
 
     <button type="button" class="sidebar-overlay" id="sidebar-overlay" aria-label="Menüyü kapat"></button>
-    <script>
-      const menuButton = document.getElementById("mobile-menu-button");
-      const sidebar = document.getElementById("doctor-sidebar");
-      const sidebarOverlay = document.getElementById("sidebar-overlay");
-      function closeMobileMenu() {
-        sidebar.classList.remove("sidebar-open");
-        sidebarOverlay.classList.remove("overlay-visible");
-        menuButton.setAttribute("aria-expanded", "false");
-      }
-      menuButton.addEventListener("click", function () {
-        const isOpen = sidebar.classList.toggle("sidebar-open");
-        sidebarOverlay.classList.toggle("overlay-visible", isOpen);
-        menuButton.setAttribute("aria-expanded", String(isOpen));
-      });
-      sidebarOverlay.addEventListener("click", closeMobileMenu);
-    </script>
+    <script src="{% static 'hospital/js/main.js' %}"></script>
   </body>
 </html>
